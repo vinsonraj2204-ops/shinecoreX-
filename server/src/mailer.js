@@ -74,7 +74,7 @@ export function buildInquiryNotification(inquiry, { sender, recipient = defaultN
 
 export async function sendInquiryNotification(inquiry) {
   const user = process.env.MAIL_USER?.trim()
-  const password = process.env.MAIL_APP_PASSWORD?.trim()
+  const password = process.env.MAIL_APP_PASSWORD?.replace(/\s/g, '')
   if (!user || !password) {
     console.warn('Inquiry notification skipped: MAIL_USER or MAIL_APP_PASSWORD is not configured.')
     return false
@@ -95,6 +95,7 @@ export async function sendInquiryNotification(inquiry) {
       sender: user,
       recipient: process.env.NOTIFY_EMAIL?.trim() || defaultNotifyEmail,
     }))
+    console.info('Inquiry notification email sent.')
     return true
   } finally {
     transport.close()

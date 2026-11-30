@@ -27,12 +27,12 @@ The contact form stores inquiries in PostgreSQL. Admin authentication uses a sig
 
 ### Contact email notifications
 
-1. Enable 2-Step Verification for the sender's Google account and create a Google App Password. Use the App Password in `MAIL_APP_PASSWORD`; do not use the account's normal password.
-2. Set `MAIL_USER`, `MAIL_APP_PASSWORD`, and optionally `NOTIFY_EMAIL` in `.env` for local work, and in Vercel's project environment variables for every environment that should send alerts.
+1. Enable 2-Step Verification for the sender's Google account and create a Google App Password. Use it in `MAIL_APP_PASSWORD`; do not use the account's normal password. Spaces in the copied App Password are removed automatically.
+2. Set `MAIL_USER` to the sender's Gmail address, `MAIL_APP_PASSWORD` to its App Password, and `NOTIFY_EMAIL` to `Shinecorex.admin@gmail.com`. For Vercel, add these under **Project Settings → Environment Variables** for Production (and Preview if needed). Enter values without quote marks, then redeploy; changing an environment variable does not update an existing deployment.
 3. Submit the contact form locally and check that it returns a success message, the inquiry appears in the admin dashboard/database, and the notification reaches `NOTIFY_EMAIL`.
 4. Temporarily use an invalid SMTP password and submit another test enquiry. It should still return success and be stored; the server logs the email delivery failure without exposing it to the visitor.
 
-If either SMTP credential is missing, the inquiry is still saved and the API logs that email delivery was skipped. No database migration is needed for these email notifications.
+If either SMTP credential is missing, the inquiry is still saved and the API logs that email delivery was skipped. To diagnose delivery, inspect Vercel's function logs after a fresh form submission: “Inquiry notification email sent” confirms SMTP accepted it; a “notification skipped” warning means a variable is missing; an SMTP error code such as `EAUTH` usually means the App Password or sender account configuration is incorrect. Check Spam and Gmail filters too. Never share or commit the App Password. No database migration is needed for these email notifications.
 
 ## Deployment
 
