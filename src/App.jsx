@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { z } from 'zod'
 import {
   ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Blocks, Check, ChevronDown, CircleCheck,
   Code2, Globe2, Layers3, Menu, MessagesSquare, Moon, PanelsTopLeft, Phone, Send, ShieldCheck,
@@ -10,6 +11,17 @@ import { api, jsonBody } from './api.js'
 
 const serviceIcons = { Globe2, Blocks, Smartphone, Sparkles, PanelsTopLeft, ChartNoAxesCombined, MessagesSquare, Code2 }
 const navItems = [['Home', '/'], ['About', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Contact', '/contact']]
+const companyEmail = 'Shinecorex.admin@gmail.com'
+const ceoName = 'SElVIN DEVADHASON M'
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter at least 2 characters.').max(100, 'Please keep your name under 100 characters.'),
+  email: z.string().trim().email('Enter a valid email address.').max(254, 'Email address is too long.'),
+  phone: z.string().trim().max(40, 'Please keep your phone number under 40 characters.').default(''),
+  company: z.string().trim().max(120, 'Please keep your company name under 120 characters.').default(''),
+  service: z.string().trim().min(2, 'Choose a service so we can direct your enquiry.').max(100, 'Please choose a valid service.'),
+  message: z.string().trim().min(10, 'Please add at least 10 characters.').max(2000, 'Please keep your message under 2,000 characters.'),
+})
 
 function useTheme() {
   const [theme, setTheme] = useState(() => localStorage.getItem('shinecorex-theme') || 'light')
@@ -59,7 +71,7 @@ function Footer() {
         </div>
         <div className="footer-links">
           <div><span className="footer-label">Explore</span>{navItems.slice(1).map(([name, path]) => <Link key={path} to={path}>{name}</Link>)}</div>
-          <div><span className="footer-label">Get in touch</span><Link to="/contact">Start a project <ArrowUpRight size={14} /></Link><a href="mailto:hello@shinecorex.com">hello@shinecorex.com</a></div>
+          <div><span className="footer-label">Get in touch</span><Link to="/contact">Start a project <ArrowUpRight size={14} /></Link><a href={`mailto:${companyEmail}`}>{companyEmail}</a></div>
         </div>
       </div>
       <div className="footer-bottom">
@@ -176,7 +188,7 @@ function Home({ services, servicesLoading, servicesError, projects, projectsLoad
 function About() {
   return <main className="page-main">
     <section className="page-hero wrap reveal"><span className="eyebrow">A little about us</span><h1>Technology should make the <span>next step possible.</span></h1><p>We’re shinecoreX—a team of curious thinkers and thoughtful makers who help ambitious businesses turn opportunity into progress.</p><div className="page-hero-art"><div className="about-orb"><Layers3 size={48} /></div><span>Think clearly.<br />Build thoughtfully.<br /><b>Move forward.</b></span><i>shinecoreX / EST. FOR WHAT'S NEXT</i></div></section>
-    <section className="section wrap split-section reveal"><div><span className="eyebrow">Who we are</span><h2>A team that cares about what happens <span>after launch.</span></h2></div><div className="long-copy"><p>Technology moves quickly. Good decisions, lasting partnerships, and products people genuinely enjoy using still take intention. That’s where we come in.</p><p>shinecoreX brings product strategy, thoughtful design, and reliable engineering together under one roof. We work alongside you to understand the real challenge, make a clear plan, and build something that creates lasting value.</p><p>We believe the best work feels less like a handoff and more like a team pulling in the same direction.</p></div></section>
+    <section className="section wrap split-section reveal"><div><span className="eyebrow">Who we are</span><h2>A team that cares about what happens <span>after launch.</span></h2></div><div className="long-copy"><p>Technology moves quickly. Good decisions, lasting partnerships, and products people genuinely enjoy using still take intention. That’s where we come in.</p><p>shinecoreX brings product strategy, thoughtful design, and reliable engineering together under one roof. We work alongside you to understand the real challenge, make a clear plan, and build something that creates lasting value.</p><p>We believe the best work feels less like a handoff and more like a team pulling in the same direction.</p><div className="ceo-card"><span className="ceo-avatar">SX</span><div><span className="eyebrow">Founder &amp; CEO</span><strong>{ceoName}</strong></div></div></div></section>
     <section className="values-section reveal"><div className="wrap section"><SectionHeading eyebrow="What guides us" title="Good work comes from good principles." text="The way we work matters as much as what we make." /><div className="values-grid">{[[Target, 'Purposeful', 'Every decision starts with the people and outcomes it needs to serve.'], [MessagesSquare, 'Collaborative', 'The best ideas get better when we bring the right people together.'], [ShieldCheck, 'Dependable', 'We do what we say, communicate openly, and take ownership of our work.'], [Sparkles, 'Curious', 'We stay open to better ways and keep learning as technology changes.']].map(([Icon, title, description], i) => <article className="value-card reveal-item" key={title}><span className="value-number">0{i + 1}</span><Icon size={23} /><h3>{title}</h3><p>{description}</p></article>)}</div></div></section>
     <section className="section wrap goals-section reveal"><div className="goal-visual"><span className="eyebrow">Our north star</span><div className="goal-ring"><div><img src="/brand-logo.png" alt="shinecoreX" /></div></div><span className="goal-tag">Progress, together.</span></div><div className="mission-copy"><span className="eyebrow">Our mission</span><h2>Make technology a genuine advantage for every business we work with.</h2><p>We’re here to connect ambitious ideas with the right people, thoughtful design, and dependable technology—so that good businesses can do even better things.</p><div className="vision-block"><span className="eyebrow">Our vision</span><p>A future where every ambitious team can use technology to create meaningful, lasting progress.</p></div><div className="goals-block"><span className="eyebrow">Our goals</span><ul><li><Check size={15} />Make useful, human-centered technology more accessible.</li><li><Check size={15} />Build lasting partnerships grounded in trust and clarity.</li><li><Check size={15} />Help our clients grow with confidence and purpose.</li></ul></div><Link className="text-link" to="/contact">Let’s build something meaningful <ArrowRight size={16} /></Link></div></section>
   </main>
@@ -216,24 +228,70 @@ function Portfolio({ projects, loading, error }) {
 }
 
 function Contact({ services }) {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', service: '', message: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', service: '', message: '', website: '' })
   const [status, setStatus] = useState({ loading: false, error: '', success: '' })
-  function update(event) { setForm((current) => ({ ...current, [event.target.name]: event.target.value })) }
+  const [errors, setErrors] = useState({})
+  function update(event) {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+    if (Object.hasOwn(contactSchema.shape, name) && errors[name]) {
+      const result = contactSchema.shape[name].safeParse(value)
+      setErrors((current) => {
+        const next = { ...current }
+        if (result.success) delete next[name]
+        else next[name] = result.error.issues[0].message
+        return next
+      })
+    }
+  }
+  function validateField(event) {
+    const { name, value } = event.target
+    if (!Object.hasOwn(contactSchema.shape, name)) return
+    const result = contactSchema.shape[name].safeParse(value)
+    setErrors((current) => {
+      const next = { ...current }
+      if (result.success) delete next[name]
+      else next[name] = result.error.issues[0].message
+      return next
+    })
+  }
   async function submit(event) {
     event.preventDefault()
+    const result = contactSchema.safeParse(form)
+    if (!result.success) {
+      const nextErrors = {}
+      result.error.issues.forEach(({ path, message }) => {
+        const field = path[0]
+        if (typeof field === 'string' && !nextErrors[field]) nextErrors[field] = message
+      })
+      setErrors(nextErrors)
+      document.getElementById(Object.keys(nextErrors)[0])?.focus()
+      return
+    }
+    setErrors({})
     setStatus({ loading: true, error: '', success: '' })
     try {
-      const result = await api('/contact', { method: 'POST', body: jsonBody(form) })
-      setStatus({ loading: false, error: '', success: result.message })
-      setForm({ name: '', email: '', phone: '', company: '', service: '', message: '' })
+      const response = await api('/contact', { method: 'POST', body: jsonBody({ ...result.data, website: form.website }) })
+      setStatus({ loading: false, error: '', success: response.message })
+      setForm({ name: '', email: '', phone: '', company: '', service: '', message: '', website: '' })
     } catch (error) {
-      setStatus({ loading: false, error: error.message, success: '' })
+      setStatus({ loading: false, error: 'We couldn’t send your enquiry just now. Please try again or email us directly.', success: '' })
     }
   }
   return <main className="page-main contact-page"><section className="page-hero page-hero-short wrap reveal"><span className="eyebrow">Let’s make a good thing happen</span><h1>Start with a <span>conversation.</span></h1><p>Tell us a little about what you have in mind. We’ll get back to you as soon as we can.</p></section>
-    <section className="wrap contact-layout reveal"><aside className="contact-aside"><span className="eyebrow">Say hello</span><h2>Good work starts with listening.</h2><p>Have a question, a challenge, or an idea you’d like to explore? We’re all ears.</p><a className="contact-email" href="mailto:hello@shinecorex.com">hello@shinecorex.com <ArrowUpRight size={16} /></a><div className="contact-promise"><span><ShieldCheck size={17} /></span><div><b>Your details stay private.</b><small>We’ll only use your information to respond to your enquiry.</small></div></div></aside>
-      <form className="contact-form" onSubmit={submit}><div className="form-heading"><span className="eyebrow">Project enquiry</span><h2>Tell us a little more</h2></div>      <div className="form-grid"><label>Your name<input name="name" value={form.name} onChange={update} placeholder="Jane Smith" required minLength="2" maxLength="100" autoComplete="name" /></label><label>Email address<input name="email" type="email" value={form.email} onChange={update} placeholder="jane@company.com" required maxLength="254" autoComplete="email" /></label><label>Phone <span className="optional">(optional)</span><input name="phone" type="tel" value={form.phone} onChange={update} placeholder="+1 (555) 000-0000" maxLength="40" autoComplete="tel" /></label><label>Company <span className="optional">(optional)</span><input name="company" value={form.company} onChange={update} placeholder="Your company" maxLength="120" autoComplete="organization" /></label><label className="field-full">What can we help with?<span className="select-wrap"><select name="service" value={form.service} onChange={update} required><option value="" disabled>Select a service</option>{services.map((service) => <option key={service.id}>{service.title}</option>)}<option>Something else</option></select><ChevronDown size={16} /></span></label><label className="field-full">A little about your project<textarea name="message" value={form.message} onChange={update} placeholder="What are you hoping to build or improve?" required minLength="10" maxLength="3000" rows="5" /></label></div>
-        {status.error && <p className="form-message form-error" role="alert">{status.error}</p>}{status.success && <p className="form-message form-success" role="status"><CircleCheck size={17} />{status.success}</p>}
+    <section className="wrap contact-layout reveal"><aside className="contact-aside"><span className="eyebrow">Say hello</span><h2>Good work starts with listening.</h2><p>Have a question, a challenge, or an idea you’d like to explore? We’re all ears.</p><a className="contact-email" href={`mailto:${companyEmail}`}>{companyEmail} <ArrowUpRight size={16} /></a><div className="contact-promise"><span><ShieldCheck size={17} /></span><div><b>Your details stay private.</b><small>We’ll only use your information to respond to your enquiry.</small></div></div></aside>
+      <form className="contact-form" onSubmit={submit} noValidate>
+        <div className="form-heading"><span className="eyebrow">Project enquiry</span><h2>Tell us a little more</h2></div>
+        <div className="honeypot-field" aria-hidden="true"><label htmlFor="website">Leave this field empty</label><input id="website" name="website" value={form.website} onChange={update} tabIndex="-1" autoComplete="off" /></div>
+        <div className="form-grid">
+          <label htmlFor="name">Your name<input id="name" name="name" value={form.name} onChange={update} onBlur={validateField} placeholder="Jane Smith" autoComplete="name" maxLength="100" required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />{errors.name && <span className="field-error" id="name-error">{errors.name}</span>}</label>
+          <label htmlFor="email">Email address<input id="email" name="email" type="email" value={form.email} onChange={update} onBlur={validateField} placeholder="jane@company.com" autoComplete="email" maxLength="254" required aria-required="true" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} />{errors.email && <span className="field-error" id="email-error">{errors.email}</span>}</label>
+          <label htmlFor="phone">Phone <span className="optional">(optional)</span><input id="phone" name="phone" type="tel" value={form.phone} onChange={update} onBlur={validateField} placeholder="+1 (555) 000-0000" maxLength="40" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} />{errors.phone && <span className="field-error" id="phone-error">{errors.phone}</span>}</label>
+          <label htmlFor="company">Company <span className="optional">(optional)</span><input id="company" name="company" value={form.company} onChange={update} onBlur={validateField} placeholder="Your company" maxLength="120" autoComplete="organization" aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? 'company-error' : undefined} />{errors.company && <span className="field-error" id="company-error">{errors.company}</span>}</label>
+          <label className="field-full" htmlFor="service">What can we help with?<span className="select-wrap"><select id="service" name="service" value={form.service} onChange={update} onBlur={validateField} required aria-required="true" aria-invalid={Boolean(errors.service)} aria-describedby={errors.service ? 'service-error' : undefined}><option value="" disabled>Select a service</option>{services.map((service) => <option key={service.id}>{service.title}</option>)}<option>Something else</option></select><ChevronDown size={16} /></span>{errors.service && <span className="field-error" id="service-error">{errors.service}</span>}</label>
+          <label className="field-full" htmlFor="message">A little about your project<textarea id="message" name="message" value={form.message} onChange={update} onBlur={validateField} placeholder="What are you hoping to build or improve?" maxLength="2000" rows="5" required aria-required="true" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : 'message-hint'} />{errors.message ? <span className="field-error" id="message-error">{errors.message}</span> : <span className="field-hint" id="message-hint">{form.message.length}/2000 characters</span>}</label>
+        </div>
+        <div className="form-status" aria-live="polite" aria-atomic="true">{status.error && <p className="form-message form-error" role="alert">{status.error}</p>}{status.success && <p className="form-message form-success" role="status"><CircleCheck size={17} />{status.success}</p>}</div>
         <div className="form-submit"><button className="button button-blue" type="submit" disabled={status.loading}>{status.loading ? <>Sending <LoaderCircle className="spin" size={16} /></> : <>Send your enquiry <Send size={16} /></>}</button><span>We usually reply within one business day.</span></div>
       </form>
     </section></main>

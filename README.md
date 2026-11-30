@@ -10,7 +10,7 @@ A responsive React + Vite company website with a Node.js/Express REST API, Postg
 ## Local development
 
 1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env` and set `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. For enquiry email alerts, also set `MAIL_USER` to the sending Gmail address and `MAIL_APP_PASSWORD` to a Google App Password. `NOTIFY_EMAIL` defaults to `Shinecorex.admin@gmail.com`.
 3. Generate the Prisma client and create the database schema: `npm run db:generate` then `npm run db:deploy` (or `npm run db:migrate` for local development).
 4. Add the initial services, portfolio projects, and admin user: `npm run db:seed`.
 5. Start Vite and Express together: `npm run dev`.
@@ -23,13 +23,22 @@ The website runs at `http://localhost:5173`, the REST API at `http://localhost:4
 - Admin session: `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/me`
 - Protected CRUD: `/api/admin/services`, `/api/admin/projects`, `/api/admin/inquiries`
 
-The contact form stores inquiries in PostgreSQL. Admin authentication uses a signed, HTTP-only, same-site cookie; the seed command creates an administrator only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are configured. Never commit `.env` or use development credentials in production.
+The contact form stores inquiries in PostgreSQL. Admin authentication uses a signed, HTTP-only, same-site cookie; the seed command creates an administrator only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are configured. Set `ADMIN_EMAIL` to `Shinecorex.admin@gmail.com` if you want the company mailbox to be the admin login. The public contact email is also `Shinecorex.admin@gmail.com`. Never commit `.env` or use development credentials in production.
+
+### Contact email notifications
+
+1. Enable 2-Step Verification for the sender's Google account and create a Google App Password. Use the App Password in `MAIL_APP_PASSWORD`; do not use the account's normal password.
+2. Set `MAIL_USER`, `MAIL_APP_PASSWORD`, and optionally `NOTIFY_EMAIL` in `.env` for local work, and in Vercel's project environment variables for every environment that should send alerts.
+3. Submit the contact form locally and check that it returns a success message, the inquiry appears in the admin dashboard/database, and the notification reaches `NOTIFY_EMAIL`.
+4. Temporarily use an invalid SMTP password and submit another test enquiry. It should still return success and be stored; the server logs the email delivery failure without exposing it to the visitor.
+
+If either SMTP credential is missing, the inquiry is still saved and the API logs that email delivery was skipped. No database migration is needed for these email notifications.
 
 ## Deployment
 
 - **Frontend + API:** import this repository into Vercel. The root `vercel.json` sends `/api/*` to the Express serverless function in `api/index.js` and routes browser paths to the React app.
 - **Database:** use a managed PostgreSQL provider and configure `DATABASE_URL` in the deployment environment. Run `npm run db:deploy` against the production database before launch and seed the initial content with secure admin credentials.
-- **Environment:** configure `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, and `CLIENT_ORIGIN` as provider environment variables. `CLIENT_ORIGIN` accepts a comma-separated allowlist; use the exact deployed website origin.
+- **Environment:** configure `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `CLIENT_ORIGIN`, `MAIL_USER`, `MAIL_APP_PASSWORD`, and optionally `NOTIFY_EMAIL` as provider environment variables. `CLIENT_ORIGIN` accepts a comma-separated allowlist; use the exact deployed website origin. Do not commit credentials.
 - **Custom domain:** add the domain in Vercel's project settings and configure its DNS records with your registrar.
 - **GitHub:** import the GitHub repository into Vercel to enable automatic deployments for new commits.
 

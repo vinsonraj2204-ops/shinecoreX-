@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { prisma } from './prisma.js'
 import { authCookieName, clearAdminCookie, issueAdminCookie, requireAdmin } from './auth.js'
+import { sendInquiryNotification } from './mailer.js'
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET must be set to a random value of at least 32 characters.')
@@ -74,7 +75,7 @@ const contactSchema = z.object({
   phone: z.string().trim().max(40).default(''),
   company: z.string().trim().max(120).default(''),
   service: z.string().trim().min(2).max(100),
-  message: z.string().trim().min(10).max(3000),
+  message: z.string().trim().min(10).max(2000),
 })
 
 const slugify = (value) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -111,9 +112,21 @@ app.get('/api/projects', async (req, res) => {
 })
 
 app.post('/api/contact', contactLimiter, async (req, res) => {
+  if (typeof req.body?.website === 'string' && req.body.website.trim()) {
+    return res.status(201).json({ message: 'Thanks for reaching out. We will be in touch soon.' })
+  }
+
   const data = parse(contactSchema, req, res)
   if (!data) return
   const inquiry = await prisma.inquiry.create({ data })
+  try {
+    await sendInquiryNotification(inquiry)
+  } catch (error) {
+    console.error('Inquiry notification email failed.', {
+      code: error?.code || 'UNKNOWN',
+      command: error?.command || 'SMTP',
+    })
+  }
   res.status(201).json({ id: inquiry.id, message: 'Thanks for reaching out. We will be in touch soon.' })
 })
 
