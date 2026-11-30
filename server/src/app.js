@@ -11,7 +11,7 @@ import { authCookieName, clearAdminCookie, issueAdminCookie, requireAdmin } from
 import { sendInquiryNotification } from './mailer.js'
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  throw new Error('JWT_SECRET must be set to a random value of at least 32 characters.')
+  throw new Error('a8a88f23208f8b0d182f5c78957679a00b1727c3921cd63a00551c6d51c8254b')
 }
 
 const app = express()
@@ -22,12 +22,21 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
 
 app.set('trust proxy', 1)
 app.use(helmet())
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true)
+app.use(cors((req, callback) => {
+  const origin = req.header('Origin')
+  if (!origin) return callback(null, { origin: false })
+
+  let sameOrigin = false
+  try {
+    sameOrigin = new URL(origin).origin === new URL(`${req.protocol}://${req.get('host')}`).origin
+  } catch {
+    sameOrigin = false
+  }
+
+  if (!sameOrigin && !allowedOrigins.includes(origin)) {
     return callback(new Error('Origin is not allowed by CORS.'))
-  },
-  credentials: true,
+  }
+  return callback(null, { origin: true, credentials: true })
 }))
 app.use(express.json({ limit: '20kb' }))
 app.use(cookieParser())

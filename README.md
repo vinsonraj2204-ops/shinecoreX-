@@ -38,7 +38,7 @@ If either SMTP credential is missing, the inquiry is still saved and the API log
 
 - **Frontend + API:** import this repository into Vercel. The root `vercel.json` sends `/api/*` to the Express serverless function in `api/index.js` and routes browser paths to the React app.
 - **Database:** use a managed PostgreSQL provider and configure `DATABASE_URL` in the deployment environment. Run `npm run db:deploy` against the production database before launch and seed the initial content with secure admin credentials.
-- **Environment:** configure `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `CLIENT_ORIGIN`, `MAIL_USER`, `MAIL_APP_PASSWORD`, and optionally `NOTIFY_EMAIL` as provider environment variables. `CLIENT_ORIGIN` accepts a comma-separated allowlist; use the exact deployed website origin. Do not commit credentials.
+- **Environment:** configure `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `MAIL_USER`, `MAIL_APP_PASSWORD`, and optionally `NOTIFY_EMAIL` as provider environment variables. Same-origin website/API requests are accepted automatically. Set `CLIENT_ORIGIN` to the exact frontend origin (or comma-separated origins) only when hosting the API separately. Do not commit credentials.
 - **Custom domain:** add the domain in Vercel's project settings and configure its DNS records with your registrar.
 - **GitHub:** import the GitHub repository into Vercel to enable automatic deployments for new commits.
 
