@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import { isNonDisposableEmail } from '../shared/contactEmail.js'
 import {
   ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Blocks, Check, ChevronDown, CircleCheck,
   Code2, Globe2, Layers3, Menu, MessagesSquare, Moon, PanelsTopLeft, Phone, Send, ShieldCheck,
@@ -16,7 +17,8 @@ const ceoName = 'SElVIN DEVADHASON M'
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter at least 2 characters.').max(100, 'Please keep your name under 100 characters.'),
-  email: z.string().trim().email('Enter a valid email address.').max(254, 'Email address is too long.'),
+  email: z.string().trim().email('Enter a valid email address.').max(254, 'Email address is too long.')
+    .refine(isNonDisposableEmail, 'Please use a non-disposable email address.'),
   phone: z.string().trim().max(40, 'Please keep your phone number under 40 characters.').default(''),
   company: z.string().trim().max(120, 'Please keep your company name under 120 characters.').default(''),
   service: z.string().trim().min(2, 'Choose a service so we can direct your enquiry.').max(100, 'Please choose a valid service.'),
@@ -276,7 +278,10 @@ function Contact({ services }) {
     setStatus({ loading: true, error: '', success: '' })
     try {
       const response = await api('/contact', { method: 'POST', body: jsonBody({ ...result.data, website: form.website }) })
-      setStatus({ loading: false, error: '', success: response.message })
+      const success = response.confirmationSent
+        ? `Thanks for reaching out. We've sent a confirmation to ${result.data.email}. We'll be in touch soon.`
+        : 'Thanks for reaching out. Your enquiry has been received. We’ll be in touch soon.'
+      setStatus({ loading: false, error: '', success })
       setForm({ name: '', email: '', phone: '', company: '', service: '', message: '', website: '' })
     } catch (error) {
       setStatus({ loading: false, error: 'We couldn’t send your enquiry just now. Please try again or email us directly.', success: '' })
