@@ -234,6 +234,9 @@ function Contact({ services }) {
   function update(event) {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
+    setStatus((current) => current.error || current.success
+      ? { ...current, error: '', success: '' }
+      : current)
     if (Object.hasOwn(contactSchema.shape, name) && errors[name]) {
       const result = contactSchema.shape[name].safeParse(value)
       setErrors((current) => {
@@ -264,6 +267,7 @@ function Contact({ services }) {
         const field = path[0]
         if (typeof field === 'string' && !nextErrors[field]) nextErrors[field] = message
       })
+      setStatus({ loading: false, error: '', success: '' })
       setErrors(nextErrors)
       document.getElementById(Object.keys(nextErrors)[0])?.focus()
       return
