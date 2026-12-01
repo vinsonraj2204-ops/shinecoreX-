@@ -13,7 +13,7 @@ import { api, jsonBody } from './api.js'
 const serviceIcons = { Globe2, Blocks, Smartphone, Sparkles, PanelsTopLeft, ChartNoAxesCombined, MessagesSquare, Code2 }
 const navItems = [['Home', '/'], ['About', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Contact', '/contact']]
 const companyEmail = 'Shinecorex.admin@gmail.com'
-const ceoName = 'SElVIN DEVADHASON M'
+const ceoName = 'SELVIN DEVADHASON M'
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter at least 2 characters.').max(100, 'Please keep your name under 100 characters.'),
