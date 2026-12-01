@@ -129,11 +129,14 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
   const data = parse(contactSchema, req, res)
   if (!data) return
   const inquiry = await prisma.inquiry.create({ data })
-  const [, confirmationSent] = await sendInquiryEmails(inquiry)
+  const [notificationSent, confirmationSent] = await sendInquiryEmails(inquiry)
   res.status(201).json({
     id: inquiry.id,
+    notificationSent,
     confirmationSent,
-    message: 'Thanks for reaching out. We will be in touch soon.',
+    message: confirmationSent
+      ? 'Thanks for reaching out. We will be in touch soon.'
+      : 'Your enquiry was received, but we could not send a confirmation email. We will be in touch soon.',
   })
 })
 

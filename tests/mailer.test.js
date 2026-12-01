@@ -27,8 +27,7 @@ test('notification contains escaped values, safe headers, and India-local submis
 
   assert.equal(mail.to, 'Shinecorex.admin@gmail.com')
   assert.equal(mail.replyTo, 'alex@example.com')
-  assert.doesNotMatch(mail.subject, /[\r\n]/)
-  assert.match(mail.subject, /^New enquiry from Alex <script>alert\("x"\)<\/script> Bcc: other@example\.com - Web Development$/)
+  assert.equal(mail.subject, 'New Website Enquiry – shinecoreX')
   assert.match(mail.text, /Inquiry ID: inq-123/)
   assert.match(mail.text, /Submitted \(Asia\/Kolkata\):/)
   assert.match(mail.html, /Alex &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/)
@@ -40,9 +39,11 @@ test('notification contains escaped values, safe headers, and India-local submis
 test('missing SMTP environment values skip notification without throwing', async () => {
   const previousUser = process.env.MAIL_USER
   const previousPassword = process.env.MAIL_APP_PASSWORD
+  const previousRecipient = process.env.NOTIFY_EMAIL
   const previousWarn = console.warn
   delete process.env.MAIL_USER
   delete process.env.MAIL_APP_PASSWORD
+  delete process.env.NOTIFY_EMAIL
   console.warn = () => {}
 
   try {
@@ -52,6 +53,8 @@ test('missing SMTP environment values skip notification without throwing', async
     else process.env.MAIL_USER = previousUser
     if (previousPassword === undefined) delete process.env.MAIL_APP_PASSWORD
     else process.env.MAIL_APP_PASSWORD = previousPassword
+    if (previousRecipient === undefined) delete process.env.NOTIFY_EMAIL
+    else process.env.NOTIFY_EMAIL = previousRecipient
     console.warn = previousWarn
   }
 })
@@ -105,6 +108,30 @@ test('one email failure does not prevent the other send from completing', async 
 
     assert.deepEqual(sent, ['notification', 'auto-reply'])
     assert.deepEqual(results, [false, true])
+  } finally {
+    console.error = previousError
+  }
+})
+
+test('customer email failure does not prevent the admin notification attempt', async () => {
+  const sent = []
+  const previousError = console.error
+  console.error = () => {}
+
+  try {
+    const results = await sendInquiryEmails(inquiry, [
+      async () => {
+        sent.push('notification')
+        return true
+      },
+      async () => {
+        sent.push('auto-reply')
+        throw Object.assign(new Error('SMTP failure'), { code: 'ETIMEDOUT' })
+      },
+    ])
+
+    assert.deepEqual(sent, ['notification', 'auto-reply'])
+    assert.deepEqual(results, [true, false])
   } finally {
     console.error = previousError
   }

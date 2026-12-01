@@ -1,6 +1,5 @@
 import nodemailer from 'nodemailer'
 
-const defaultNotifyEmail = 'Shinecorex.admin@gmail.com'
 const smtpTimeoutMs = 10_000
 const emailLabels = ['notification', 'auto-reply']
 
@@ -47,7 +46,7 @@ function truncateMessage(value, maxLength = 500) {
     : characters.join('')
 }
 
-export function buildInquiryNotification(inquiry, { sender, recipient = defaultNotifyEmail }) {
+export function buildInquiryNotification(inquiry, { sender, recipient }) {
   const fields = {
     name: inquiry.name,
     email: inquiry.email,
@@ -58,9 +57,9 @@ export function buildInquiryNotification(inquiry, { sender, recipient = defaultN
     submittedAt: submittedTime(inquiry.createdAt),
     id: inquiry.id,
   }
-  const subject = `New enquiry from ${safeHeader(fields.name)} - ${safeHeader(fields.service)}`
+  const subject = 'New Website Enquiry – shinecoreX'
   const text = [
-    'New shinecoreX website enquiry',
+    'New Website Enquiry – shinecoreX',
     '',
     `Name: ${fields.name}`,
     `Email: ${fields.email}`,
@@ -92,7 +91,7 @@ export function buildInquiryNotification(inquiry, { sender, recipient = defaultN
   }
 }
 
-export function buildInquiryAutoReply(inquiry, { sender, recipient = defaultNotifyEmail }) {
+export function buildInquiryAutoReply(inquiry, { sender, recipient }) {
   const visitorName = firstName(inquiry.name)
   const service = removeVisitorLinks(inquiry.service)
   const message = truncateMessage(inquiry.message)
@@ -128,13 +127,15 @@ export function buildInquiryAutoReply(inquiry, { sender, recipient = defaultNoti
 function createGmailTransport() {
   const user = process.env.MAIL_USER?.trim()
   const password = process.env.MAIL_APP_PASSWORD?.replace(/\s/g, '')
-  if (!user || !password) {
-    console.warn('Enquiry emails skipped: MAIL_USER or MAIL_APP_PASSWORD is not configured.')
+  const recipient = process.env.NOTIFY_EMAIL?.trim()
+  if (!user || !password || !recipient) {
+    console.warn('Enquiry emails skipped: MAIL_USER, MAIL_APP_PASSWORD, or NOTIFY_EMAIL is not configured.')
     return null
   }
 
   return {
     user,
+    recipient,
     transport: nodemailer.createTransport({
       host: 'smtp.gmail.com',
       port: 465,
@@ -153,7 +154,7 @@ export async function sendInquiryNotification(inquiry) {
   try {
     await mailer.transport.sendMail(buildInquiryNotification(inquiry, {
       sender: mailer.user,
-      recipient: process.env.NOTIFY_EMAIL?.trim() || defaultNotifyEmail,
+      recipient: mailer.recipient,
     }))
     console.info('Inquiry notification email sent.')
     return true
@@ -168,7 +169,7 @@ export async function sendInquiryAutoReply(inquiry) {
   try {
     await mailer.transport.sendMail(buildInquiryAutoReply(inquiry, {
       sender: mailer.user,
-      recipient: process.env.NOTIFY_EMAIL?.trim() || defaultNotifyEmail,
+      recipient: mailer.recipient,
     }))
     console.info('Inquiry auto-reply email sent.')
     return true
@@ -181,7 +182,7 @@ export async function sendInquiryEmails(
   inquiry,
   senders = [sendInquiryNotification, sendInquiryAutoReply],
 ) {
-  const results = await Promise.allSettled(senders.map((send) => send(inquiry)))
+  const results = await Promise.allSettled(senders.map((send) => Promise.resolve().then(() => send(inquiry))))
   results.forEach((result, index) => {
     if (result.status === 'rejected') {
       const error = result.reason
