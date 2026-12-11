@@ -10,6 +10,7 @@ import { prisma } from './prisma.js'
 import { authCookieName, clearAdminCookie, issueAdminCookie, requireAdmin } from './auth.js'
 import { isNonDisposableEmail } from '../../shared/contactEmail.js'
 import { sendInquiryEmails } from './mailer.js'
+import realEstateRouter from './realEstate.js'
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET must be set to a random value of at least 32 characters.')
@@ -172,6 +173,10 @@ app.post('/api/admin/logout', (_req, res) => {
   res.status(204).end()
 })
 
+// Real estate integration endpoints — mounted before the global requireAdmin middleware
+// because real estate admin routes use the CRM integration token (not admin cookie auth)
+app.use('/api', realEstateRouter)
+
 app.use('/api/admin', requireAdmin)
 
 app.get('/api/admin/services', async (_req, res) => {
@@ -232,6 +237,9 @@ app.delete('/api/admin/inquiries/:id', async (req, res) => {
   await prisma.inquiry.delete({ where: { id: req.params.id } })
   res.status(204).end()
 })
+
+// Real estate integration endpoints (booking, notifications, properties, conversations)
+// Note: already mounted above before the admin guard
 
 app.use((req, res) => res.status(404).json({ error: `Route not found: ${req.method} ${req.path}` }))
 

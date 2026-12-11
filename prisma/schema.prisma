@@ -61,3 +61,108 @@ enum InquiryStatus {
   IN_PROGRESS
   CLOSED
 }
+
+// Real estate site visit bookings integration
+model Property {
+  id                String          @id
+  name              String
+  propertyType      String
+  location          String
+  fullAddress       String          @default("")
+  price             Int
+  transactionType   String          @default("sale") // sale or rent
+  bhk               Int?
+  squareFeet        Int
+  bedrooms          Int
+  bathrooms         Int
+  amenities         String[]
+  parking           String          @default("")
+  furnishing        String          @default("")
+  availability      String          @default("Available")
+  possessionDate    String          @default("")
+  description       String
+  imageUrl          String          @default("")
+  isActive          Boolean         @default(true)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  siteVisitBookings SiteVisitBooking[]
+}
+
+model SiteVisitBooking {
+  id                     String                  @id @default(cuid())
+  reference              String                  @unique // SCX-{hex20}
+  conversationId         String                  // from real estate bot
+  property               Property                @relation(fields: [propertyId], references: [id])
+  propertyId             String
+  customerName           String
+  customerEmail          String
+  customerPhone          String
+  customerRequirements   String                  @default("")
+  startsAt               DateTime
+  endsAt                 DateTime
+  timezone               String                  @default("Asia/Kolkata")
+  status                 BookingStatus           @default(PENDING)
+  assignedEmployee       String?
+  bookingAccessToken     String                  @unique
+  responseDeadlineAt     DateTime?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  emailCommunications    EmailCommunication[]
+  notifications          Notification[]
+}
+
+model EmailCommunication {
+  id               String            @id @default(cuid())
+  booking          SiteVisitBooking? @relation(fields: [bookingId], references: [id])
+  bookingId        String?
+  recipientEmail   String
+  recipientName    String            @default("")
+  subject          String
+  emailType        EmailType
+  status           EmailStatus       @default(PENDING)
+  smtpResponse     String            @default("")
+  errorMessage     String            @default("")
+  sentAt           DateTime?
+  failedAt         DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model Notification {
+  id               String            @id @default(cuid())
+  booking          SiteVisitBooking? @relation(fields: [bookingId], references: [id])
+  bookingId        String?
+  notificationType NotificationType
+  recipientRole    String            // "admin" or "employee"
+  title            String
+  message          String
+  metadata         Json              @default("{}")
+  isRead           Boolean           @default(false)
+  readAt           DateTime?
+  createdAt        DateTime          @default(now())
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum EmailType {
+  CUSTOMER_CONFIRMATION
+  ADMIN_NOTIFICATION
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum NotificationType {
+  SITE_VISIT_BOOKING
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+}
