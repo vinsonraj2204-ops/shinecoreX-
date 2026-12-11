@@ -1,29 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { z } from 'zod'
-import { isNonDisposableEmail } from '../shared/contactEmail.js'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { contactSchema } from '../shared/contactForm.js'
 import {
-  ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Blocks, Check, ChevronDown, CircleCheck,
-  Code2, Globe2, Layers3, Menu, MessagesSquare, Moon, PanelsTopLeft, Phone, Send, ShieldCheck,
-  Smartphone, Sparkles, Sun, Target, Workflow, X, ChartNoAxesCombined, Zap, LoaderCircle, LockKeyhole,
-  LogOut, Pencil, Trash2, Plus, Inbox, LayoutDashboard, BriefcaseBusiness, Wrench, Search,
+  ArrowDown, ArrowRight, ArrowUpRight, Blocks, Check, ChevronDown, CircleCheck, Code2, Globe2,
+  Layers3, Menu, MessagesSquare, Moon, PanelsTopLeft, Send, ShieldCheck, Smartphone, Sparkles,
+  Sun, Target, Workflow, X, ChartNoAxesCombined, Zap, LoaderCircle, Search,
 } from 'lucide-react'
-import { api, jsonBody } from './api.js'
+import { projects, services } from './content.js'
 
 const serviceIcons = { Globe2, Blocks, Smartphone, Sparkles, PanelsTopLeft, ChartNoAxesCombined, MessagesSquare, Code2 }
 const navItems = [['Home', '/'], ['About', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Contact', '/contact']]
 const companyEmail = 'Shinecorex.admin@gmail.com'
 const ceoName = 'SELVIN DEVADHASON M'
-
-const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter at least 2 characters.').max(100, 'Please keep your name under 100 characters.'),
-  email: z.string().trim().email('Enter a valid email address.').max(254, 'Email address is too long.')
-    .refine(isNonDisposableEmail, 'Please use a non-disposable email address.'),
-  phone: z.string().trim().max(40, 'Please keep your phone number under 40 characters.').default(''),
-  company: z.string().trim().max(120, 'Please keep your company name under 120 characters.').default(''),
-  service: z.string().trim().min(2, 'Choose a service so we can direct your enquiry.').max(100, 'Please choose a valid service.'),
-  message: z.string().trim().min(10, 'Please add at least 10 characters.').max(2000, 'Please keep your message under 2,000 characters.'),
-})
 
 function useTheme() {
   const [theme, setTheme] = useState(() => localStorage.getItem('shinecorex-theme') || 'light')
@@ -96,9 +84,7 @@ function SectionHeading({ eyebrow, title, text, action }) {
   </div>
 }
 
-function ServiceCards({ services, loading, error, compact = false }) {
-  if (loading) return <div className="data-note"><LoaderCircle className="spin" size={18} /> Loading services…</div>
-  if (error) return <div className="data-note data-error">{error}</div>
+function ServiceCards({ services, compact = false }) {
   if (!services.length) return <div className="data-note">Our service offering is being updated. Please check back soon.</div>
   return <div className={`service-grid${compact ? ' service-grid-compact' : ''}`}>
     {services.map((service, index) => {
@@ -115,9 +101,7 @@ function ServiceCards({ services, loading, error, compact = false }) {
   </div>
 }
 
-function ProjectCards({ projects, loading, error, compact = false }) {
-  if (loading) return <div className="data-note"><LoaderCircle className="spin" size={18} /> Loading projects…</div>
-  if (error) return <div className="data-note data-error">{error}</div>
+function ProjectCards({ projects, compact = false }) {
   if (!projects.length) return <div className="data-note">New work is on its way. Get in touch to talk about what’s next.</div>
   return <div className={`project-grid${compact ? ' project-grid-compact' : ''}`}>
     {projects.map((project, index) => <article className="project-card reveal-item" id={project.slug} key={project.id}>
@@ -133,7 +117,7 @@ function ProjectCards({ projects, loading, error, compact = false }) {
   </div>
 }
 
-function Home({ services, servicesLoading, servicesError, projects, projectsLoading, projectsError }) {
+function Home() {
   const featured = projects.filter((project) => project.featured).slice(0, 3)
   const homeProjects = featured.length ? featured : projects.slice(0, 3)
   return <main>
@@ -163,12 +147,12 @@ function Home({ services, servicesLoading, servicesError, projects, projectsLoad
 
     <section className="section wrap reveal">
       <SectionHeading eyebrow="What we do" title="The right expertise. Right when you need it." text="From the first sketch to the next stage of growth, we make technology work harder for your business." action={<Link className="text-link heading-link" to="/services">All services <ArrowRight size={16} /></Link>} />
-      <ServiceCards services={services.slice(0, 6)} loading={servicesLoading} error={servicesError} compact />
+      <ServiceCards services={services.slice(0, 6)} compact />
     </section>
 
     <section className="work-section reveal"><div className="wrap section">
       <SectionHeading eyebrow="Selected work" title="Real challenges. Thoughtful solutions." text="A selection of ideas we’ve helped turn into meaningful digital experiences." action={<Link className="text-link heading-link" to="/portfolio">Explore our work <ArrowRight size={16} /></Link>} />
-      <ProjectCards projects={homeProjects} loading={projectsLoading} error={projectsError} />
+      <ProjectCards projects={homeProjects} />
     </div></section>
 
     <section className="section wrap why-section reveal">
@@ -196,14 +180,14 @@ function About() {
   </main>
 }
 
-function ServicesPage({ services, loading, error }) {
+function ServicesPage() {
   return <main className="page-main"><section className="page-hero page-hero-short wrap reveal"><span className="eyebrow">What we bring to the table</span><h1>Technology that works <span>for your business.</span></h1><p>Thoughtful expertise across strategy, design, and engineering—brought together around the outcomes you care about.</p></section>
-    <section className="section wrap services-page-grid reveal"><ServiceCards services={services} loading={loading} error={error} /></section>
+    <section className="section wrap services-page-grid reveal"><ServiceCards services={services} /></section>
     <section className="services-note wrap reveal"><div><span className="eyebrow">Not sure where to start?</span><h2>Tell us where you want to go.</h2><p>We’ll help you find the right first step—even if you’re still figuring it out.</p></div><Link className="button button-dark" to="/contact">Talk to our team <ArrowUpRight size={17} /></Link></section>
   </main>
 }
 
-function Portfolio({ projects, loading, error }) {
+function Portfolio() {
   const location = useLocation()
   const navigate = useNavigate()
   const [selected, setSelected] = useState(null)
@@ -224,7 +208,7 @@ function Portfolio({ projects, loading, error }) {
   }, [selected, navigate])
   function closeProject() { navigate('/portfolio', { replace: true }) }
   return <main className="page-main"><section className="page-hero page-hero-short wrap reveal"><span className="eyebrow">A few things we’ve made</span><h1>Good ideas, made <span>real.</span></h1><p>Every project starts with a real challenge and a team that cares about getting it right.</p></section>
-    <section className="section wrap portfolio-section reveal"><div className="filter-row" aria-label="Filter projects">{categories.map((category) => <button key={category} className={`filter-chip${filter === category ? ' active' : ''}`} onClick={() => setFilter(category)}>{category}</button>)}</div><ProjectCards projects={filtered} loading={loading} error={error} /></section>
+    <section className="section wrap portfolio-section reveal"><div className="filter-row" aria-label="Filter projects">{categories.map((category) => <button key={category} className={`filter-chip${filter === category ? ' active' : ''}`} onClick={() => setFilter(category)}>{category}</button>)}</div><ProjectCards projects={filtered} /></section>
     {selected && <div className="project-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeProject() }}><section className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="project-dialog-title"><button className="icon-button project-dialog-close" onClick={closeProject} aria-label="Close project details"><X size={20} /></button>{selected.imageUrl && <img className="project-dialog-image" src={selected.imageUrl} alt="" />}<div className="project-dialog-content"><span className="eyebrow">{selected.category} / Selected work</span><h2 id="project-dialog-title">{selected.title}</h2><p>{selected.description}</p><span className="dialog-label">Technology</span><div className="tag-row">{selected.technologies.map((technology) => <span className="tag" key={technology}>{technology}</span>)}</div><Link className="button button-blue" to="/contact">Discuss a similar project <ArrowUpRight size={16} /></Link></div></section></div>}
   </main>
 }
@@ -276,24 +260,42 @@ function Contact({ services }) {
       document.getElementById(Object.keys(nextErrors)[0])?.focus()
       return
     }
+    if (form.website.trim()) {
+      setStatus({ loading: false, error: 'Your enquiry could not be prepared. Please email us directly instead.', success: '' })
+      return
+    }
     setErrors({})
     submissionInProgress.current = true
     setStatus({ loading: true, error: '', success: '' })
     try {
-      const response = await api('/contact', { method: 'POST', body: jsonBody({ ...result.data, website: form.website }) })
-      const success = response.confirmationSent
-        ? `Thanks for reaching out. We've sent a confirmation to ${result.data.email}. We'll be in touch soon.`
-        : 'Your enquiry was received, but we couldn’t send a confirmation email. We’ll be in touch soon.'
-      setStatus({ loading: false, error: '', success })
-      setForm({ name: '', email: '', phone: '', company: '', service: '', message: '', website: '' })
-    } catch (error) {
-      setStatus({ loading: false, error: 'We couldn’t send your enquiry just now. Please try again or email us directly.', success: '' })
+      const body = [
+        `Name: ${result.data.name}`,
+        `Email: ${result.data.email}`,
+        `Phone: ${result.data.phone || 'Not provided'}`,
+        `Company: ${result.data.company || 'Not provided'}`,
+        `Service: ${result.data.service}`,
+        '',
+        result.data.message,
+      ].join('\n')
+      const query = new URLSearchParams({
+        subject: `Website enquiry: ${result.data.service}`,
+        body,
+      })
+      await new Promise((resolve) => window.requestAnimationFrame(resolve))
+      window.location.href = `mailto:${companyEmail}?${query.toString()}`
+      setStatus({
+        loading: false,
+        error: '',
+        success: 'Your email app should open with a draft. Send it there to complete your enquiry; this website cannot confirm delivery.',
+      })
+    } catch {
+      setStatus({ loading: false, error: `Your enquiry was not sent. Please email ${companyEmail} directly.`, success: '' })
     } finally {
       submissionInProgress.current = false
     }
   }
   return <main className="page-main contact-page"><section className="page-hero page-hero-short wrap reveal"><span className="eyebrow">Let’s make a good thing happen</span><h1>Start with a <span>conversation.</span></h1><p>Tell us a little about what you have in mind. We’ll get back to you as soon as we can.</p></section>
-    <section className="wrap contact-layout reveal"><aside className="contact-aside"><span className="eyebrow">Say hello</span><h2>Good work starts with listening.</h2><p>Have a question, a challenge, or an idea you’d like to explore? We’re all ears.</p><a className="contact-email" href={`mailto:${companyEmail}`}>{companyEmail} <ArrowUpRight size={16} /></a><div className="contact-promise"><span><ShieldCheck size={17} /></span><div><b>Your details stay private.</b><small>We’ll only use your information to respond to your enquiry.</small></div></div></aside>
+    <section className="wrap contact-layout reveal"><aside className="contact-aside"><span className="eyebrow">Say hello</span><h2>Good work starts with listening.</h2><p>Have a question, a challenge, or an idea you’d like to explore? We’re all ears.</p><a className="contact-email" href={`mailto:${companyEmail}`}>{companyEmail} <ArrowUpRight size={16} /></a><div className="contact-promise"><span><ShieldCheck size={17} /></span><div><b>Your details stay private.</b><small>This site doesn’t store them. They’re added to an email draft you choose to send.</small></div></div></aside>
       <form className="contact-form" onSubmit={submit} noValidate>
         <div className="form-heading"><span className="eyebrow">Project enquiry</span><h2>Tell us a little more</h2></div>
         <div className="honeypot-field" aria-hidden="true"><label htmlFor="website">Leave this field empty</label><input id="website" name="website" value={form.website} onChange={update} tabIndex="-1" autoComplete="off" /></div>
@@ -306,119 +308,16 @@ function Contact({ services }) {
           <label className="field-full" htmlFor="message">A little about your project<textarea id="message" name="message" value={form.message} onChange={update} onBlur={validateField} placeholder="What are you hoping to build or improve?" maxLength="2000" rows="5" required aria-required="true" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : 'message-hint'} />{errors.message ? <span className="field-error" id="message-error">{errors.message}</span> : <span className="field-hint" id="message-hint">{form.message.length}/2000 characters</span>}</label>
         </div>
         <div className="form-status" aria-live="polite" aria-atomic="true">{status.error && <p className="form-message form-error" role="alert">{status.error}</p>}{status.success && <p className="form-message form-success" role="status"><CircleCheck size={17} />{status.success}</p>}</div>
-        <div className="form-submit"><button className="button button-blue" type="submit" disabled={status.loading}>{status.loading ? <>Sending <LoaderCircle className="spin" size={16} /></> : <>Send your enquiry <Send size={16} /></>}</button><span>We usually reply within one business day.</span></div>
+        <div className="form-submit"><button className="button button-blue" type="submit" disabled={status.loading || Boolean(status.success)}>{status.loading ? <>Preparing email <LoaderCircle className="spin" size={16} /></> : status.success ? <>Draft prepared <CircleCheck size={16} /></> : <>Prepare email <Send size={16} /></>}</button><span>You’ll need to send the draft from your email app.</span></div>
       </form>
     </section></main>
 }
 
-function AdminLogin() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
-  async function submit(event) {
-    event.preventDefault(); setLoading(true); setError('')
-    try { await api('/admin/login', { method: 'POST', body: jsonBody({ email, password }) }); navigate('/admin', { replace: true }) }
-    catch (err) { setError(err.message) } finally { setLoading(false) }
-  }
-  return <main className="admin-login-page"><div className="admin-login-card"><Brand /><span className="eyebrow">Secure workspace</span><h1>Welcome back.</h1><p>Sign in to manage your website content and project enquiries.</p><form onSubmit={submit}><label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{error && <p className="form-message form-error" role="alert">{error}</p>}<button className="button button-blue" disabled={loading}>{loading ? 'Signing in…' : <>Sign in <LockKeyhole size={16} /></>}</button></form><Link className="admin-back-link" to="/">← Back to shinecoreX</Link></div></main>
+function AdminUnavailable() {
+  return <main className="admin-login-page"><div className="admin-login-card"><Brand /><span className="eyebrow">Static website</span><h1>Workspace unavailable.</h1><p>This website is deployed without an application server, database, or content-management workspace.</p><Link className="button button-blue" to="/">View the website <ArrowUpRight size={16} /></Link><Link className="admin-back-link" to="/">← Back to shinecoreX</Link></div></main>
 }
-
-function AuthenticatedAdmin() {
-  const [user, setUser] = useState(undefined)
-  useEffect(() => { api('/admin/me').then(setUser).catch((error) => setUser(error.status === 401 ? null : { error: error.message })) }, [])
-  if (user === undefined) return <main className="admin-loading"><LoaderCircle className="spin" /> Checking your session…</main>
-  if (user === null) return <Navigate to="/admin/login" replace />
-  if (user.error) return <main className="admin-loading form-error">{user.error}</main>
-  return <AdminDashboard user={user} />
-}
-
-const emptyService = { title: '', category: '', description: '', features: '', icon: 'Code2', sortOrder: 0 }
-const emptyProject = { title: '', category: '', description: '', technologies: '', imageUrl: '', featured: false }
-
-function AdminDashboard({ user }) {
-  const [tab, setTab] = useState('inquiries')
-  const [data, setData] = useState({ inquiries: [], services: [], projects: [] })
-  const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyService)
-  const navigate = useNavigate()
-  async function refresh() {
-    setLoading(true); setError('')
-    try {
-      const [inquiries, services, projects] = await Promise.all([
-        api('/admin/inquiries'), api('/admin/services'), api('/admin/projects'),
-      ])
-      setData({ inquiries, services, projects })
-    } catch (err) { setError(err.message) } finally { setLoading(false) }
-  }
-  useEffect(() => { refresh() }, [])
-  async function logout() {
-    try { await api('/admin/logout', { method: 'POST' }); navigate('/admin/login', { replace: true }) }
-    catch (err) { setError(err.message) }
-  }
-  function beginEdit(item, kind) {
-    setEditing({ id: item.id, kind })
-    setForm(kind === 'services'
-      ? { ...item, features: item.features.join(', ') }
-      : { ...item, technologies: item.technologies.join(', ') })
-  }
-  function beginCreate(kind) { setEditing({ id: null, kind }); setForm(kind === 'services' ? emptyService : emptyProject) }
-  async function saveItem(event) {
-    event.preventDefault()
-    const { kind, id } = editing
-    const dataToSend = kind === 'services'
-      ? { ...form, slug: form.slug || slugify(form.title), features: split(form.features), sortOrder: Number(form.sortOrder || 0), isActive: form.isActive ?? true }
-      : { ...form, slug: form.slug || slugify(form.title), technologies: split(form.technologies) }
-    try {
-      await api(`/admin/${kind}${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: jsonBody(dataToSend) })
-      setNotice(`${kind === 'services' ? 'Service' : 'Project'} saved.`); setEditing(null); await refresh()
-    } catch (err) { setError(err.message) }
-  }
-  async function removeItem(kind, id, label) {
-    if (!window.confirm(`Delete "${label}"? This cannot be undone.`)) return
-    try { await api(`/admin/${kind}/${id}`, { method: 'DELETE' }); setNotice('Item deleted.'); await refresh() }
-    catch (err) { setError(err.message) }
-  }
-  async function updateInquiry(id, status) {
-    try { await api(`/admin/inquiries/${id}`, { method: 'PATCH', body: jsonBody({ status }) }); await refresh() }
-    catch (err) { setError(err.message) }
-  }
-  async function removeInquiry(item) { await removeItem('inquiries', item.id, item.name) }
-  const activeItems = data[tab]
-  return <main className="admin-app">
-    <aside className="admin-sidebar"><Brand /><span className="admin-side-label">WORKSPACE</span><nav>{[['inquiries', Inbox, 'Inquiries'], ['projects', BriefcaseBusiness, 'Projects'], ['services', Wrench, 'Services']].map(([key, Icon, title]) => <button className={tab === key ? 'active' : ''} key={key} onClick={() => { setTab(key); setEditing(null); setNotice('') }}><Icon size={18} />{title}<span>{data[key].length}</span></button>)}</nav><div className="admin-sidebar-bottom"><span className="admin-user-avatar">{user.email.slice(0, 1).toUpperCase()}</span><div><b>{user.email}</b><small>Administrator</small></div><button className="icon-button" onClick={logout} title="Sign out"><LogOut size={17} /></button></div></aside>
-    <section className="admin-main"><header className="admin-topbar"><div><span className="eyebrow">shinecoreX / workspace</span><h1>Good to see you.</h1></div><Link className="button button-outline" to="/">View website <ArrowUpRight size={15} /></Link></header>
-      <div className="admin-content"><div className="admin-title-row"><div><h2>{tab === 'inquiries' ? 'Project enquiries' : tab === 'projects' ? 'Portfolio projects' : 'Services'}</h2><p>{tab === 'inquiries' ? 'Stay on top of conversations from your contact form.' : `Manage the ${tab} displayed on your website.`}</p></div>{tab !== 'inquiries' && <button className="button button-blue" onClick={() => beginCreate(tab)}><Plus size={16} /> Add {tab === 'projects' ? 'project' : 'service'}</button>}</div>
-        {notice && <p className="admin-notice"><CircleCheck size={16} />{notice}<button onClick={() => setNotice('')} aria-label="Dismiss">×</button></p>}
-        {error && <p className="form-message form-error" role="alert">{error}</p>}
-        {editing && <form className="admin-edit-form" onSubmit={saveItem}><div className="admin-edit-heading"><h3>{editing.id ? 'Edit' : 'Add'} {editing.kind === 'services' ? 'service' : 'project'}</h3><button type="button" className="icon-button" onClick={() => setEditing(null)} aria-label="Close"><X size={18} /></button></div>
-          <div className="admin-form-grid"><label>Title<input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label>Category<input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></label><label className="field-full">Description<textarea required minLength="10" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows="3" /></label>
-            {editing.kind === 'services' ? <><label>Features <span className="optional">(comma separated)</span><input value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} /></label><label>Icon name<input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} /></label></> : <><label>Technologies <span className="optional">(comma separated)</span><input value={form.technologies} onChange={(e) => setForm({ ...form, technologies: e.target.value })} /></label><label className="field-full">Image URL<input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} /></label><label className="check-label"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Featured project</label></>}
-          </div><button className="button button-blue" type="submit">Save changes <Check size={15} /></button></form>}
-        {loading ? <div className="data-note"><LoaderCircle className="spin" size={18} /> Loading workspace…</div> : tab === 'inquiries' ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Contact</th><th>Service</th><th>Message</th><th>Status</th><th>Received</th><th></th></tr></thead><tbody>{activeItems.map((item) => <tr key={item.id}><td><b>{item.name}</b><a href={`mailto:${item.email}`}>{item.email}</a>{item.company && <small>{item.company}</small>}</td><td>{item.service}</td><td className="inquiry-message">{item.message}</td><td><select className={`status-select status-${item.status.toLowerCase()}`} value={item.status} onChange={(e) => updateInquiry(item.id, e.target.value)}><option value="NEW">New</option><option value="IN_PROGRESS">In progress</option><option value="CLOSED">Closed</option></select></td><td>{new Date(item.createdAt).toLocaleDateString()}</td><td><button className="icon-button delete-button" onClick={() => removeInquiry(item)} title="Delete inquiry"><Trash2 size={16} /></button></td></tr>)}</tbody></table>{!activeItems.length && <div className="admin-empty">No enquiries yet. They’ll show up here when someone gets in touch.</div>}</div> : <div className="admin-record-list">{activeItems.map((item) => <article className="admin-record" key={item.id}><div className="record-icon">{tab === 'projects' ? <BriefcaseBusiness size={19} /> : <Wrench size={19} />}</div><div className="record-description"><div className="project-title-line"><h3>{item.title}</h3><span>{item.category}</span></div><p>{item.description}</p><div className="tag-row">{(tab === 'projects' ? item.technologies : item.features).map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div></div><button className="icon-button" onClick={() => beginEdit(item, tab)} title="Edit"><Pencil size={16} /></button><button className="icon-button delete-button" onClick={() => removeItem(tab, item.id, item.title)} title="Delete"><Trash2 size={16} /></button></article>)}{!activeItems.length && <div className="admin-empty">No {tab} yet. Add one to get started.</div>}</div>}
-      </div>
-    </section>
-  </main>
-}
-
-function split(value) { return String(value || '').split(',').map((item) => item.trim()).filter(Boolean) }
-function slugify(value) { return String(value || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }
 
 export default function App() {
-  const [services, setServices] = useState([])
-  const [projects, setProjects] = useState([])
-  const [servicesLoading, setServicesLoading] = useState(true)
-  const [projectsLoading, setProjectsLoading] = useState(true)
-  const [servicesError, setServicesError] = useState('')
-  const [projectsError, setProjectsError] = useState('')
-  useEffect(() => {
-    api('/services').then(setServices).catch((error) => setServicesError(error.message)).finally(() => setServicesLoading(false))
-    api('/projects').then(setProjects).catch((error) => setProjectsError(error.message)).finally(() => setProjectsLoading(false))
-  }, [])
   const location = useLocation()
   useEffect(() => {
     const root = document.documentElement
@@ -444,18 +343,18 @@ export default function App() {
     }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
     elements.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-  }, [location.pathname, servicesLoading, projectsLoading, services.length, projects.length])
+  }, [location.pathname, services.length, projects.length])
   useEffect(() => {
     if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }))
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [location.pathname, location.hash, projects])
   const adminPath = location.pathname.startsWith('/admin')
-  if (adminPath) return <Routes><Route path="/admin/login" element={<AdminLogin />} /><Route path="/admin/*" element={<AuthenticatedAdmin />} /></Routes>
+  if (adminPath) return <Routes><Route path="/admin/*" element={<AdminUnavailable />} /></Routes>
   return <PageShell><Routes>
-    <Route path="/" element={<Home services={services} servicesLoading={servicesLoading} servicesError={servicesError} projects={projects} projectsLoading={projectsLoading} projectsError={projectsError} />} />
+    <Route path="/" element={<Home />} />
     <Route path="/about" element={<About />} />
-    <Route path="/services" element={<ServicesPage services={services} loading={servicesLoading} error={servicesError} />} />
-    <Route path="/portfolio" element={<Portfolio projects={projects} loading={projectsLoading} error={projectsError} />} />
+    <Route path="/services" element={<ServicesPage />} />
+    <Route path="/portfolio" element={<Portfolio />} />
     <Route path="/contact" element={<Contact services={services} />} />
     <Route path="*" element={<main className="not-found"><span className="eyebrow">404 / Not found</span><h1>This page took a wrong turn.</h1><Link className="button button-blue" to="/">Back home <ArrowRight size={16} /></Link></main>} />
   </Routes></PageShell>

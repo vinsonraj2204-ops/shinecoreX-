@@ -1,11 +1,6 @@
-import 'dotenv/config'
-import bcrypt from 'bcryptjs'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
-
-const services = [
+export const services = [
   {
+    id: 'web-development',
     title: 'Web Development',
     slug: 'web-development',
     category: 'Engineering',
@@ -15,6 +10,7 @@ const services = [
     sortOrder: 1,
   },
   {
+    id: 'software-development',
     title: 'Software Development',
     slug: 'software-development',
     category: 'Engineering',
@@ -24,6 +20,7 @@ const services = [
     sortOrder: 2,
   },
   {
+    id: 'mobile-apps',
     title: 'Mobile Apps',
     slug: 'mobile-apps',
     category: 'Engineering',
@@ -33,6 +30,7 @@ const services = [
     sortOrder: 3,
   },
   {
+    id: 'ai-automation',
     title: 'AI & Automation',
     slug: 'ai-automation',
     category: 'Intelligence',
@@ -42,6 +40,7 @@ const services = [
     sortOrder: 4,
   },
   {
+    id: 'ui-ux-design',
     title: 'UI/UX Design',
     slug: 'ui-ux-design',
     category: 'Experience',
@@ -51,6 +50,7 @@ const services = [
     sortOrder: 5,
   },
   {
+    id: 'digital-marketing',
     title: 'Digital Marketing',
     slug: 'digital-marketing',
     category: 'Growth',
@@ -60,6 +60,7 @@ const services = [
     sortOrder: 6,
   },
   {
+    id: 'it-consulting',
     title: 'IT Consulting',
     slug: 'it-consulting',
     category: 'Strategy',
@@ -70,8 +71,9 @@ const services = [
   },
 ]
 
-const projects = [
+export const projects = [
   {
+    id: 'northstar-commerce',
     title: 'Northstar Commerce',
     slug: 'northstar-commerce',
     category: 'E-commerce',
@@ -81,6 +83,7 @@ const projects = [
     featured: true,
   },
   {
+    id: 'clarity-health',
     title: 'Clarity Health',
     slug: 'clarity-health',
     category: 'Healthcare',
@@ -90,6 +93,7 @@ const projects = [
     featured: true,
   },
   {
+    id: 'evergreen-finance',
     title: 'Evergreen Finance',
     slug: 'evergreen-finance',
     category: 'Fintech',
@@ -99,43 +103,3 @@ const projects = [
     featured: true,
   },
 ]
-
-async function seed() {
-  if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length < 12) {
-    throw new Error('ADMIN_PASSWORD must be at least 12 characters long.')
-  }
-
-  for (const service of services) {
-    await prisma.service.upsert({
-      where: { slug: service.slug },
-      update: service,
-      create: service,
-    })
-  }
-
-  for (const project of projects) {
-    await prisma.project.upsert({
-      where: { slug: project.slug },
-      update: project,
-      create: project,
-    })
-  }
-
-  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-    const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12)
-    await prisma.adminUser.upsert({
-      where: { email: process.env.ADMIN_EMAIL.toLowerCase() },
-      update: { passwordHash },
-      create: { email: process.env.ADMIN_EMAIL.toLowerCase(), passwordHash },
-    })
-  } else {
-    console.warn('Admin account was not seeded. Set ADMIN_EMAIL and ADMIN_PASSWORD to enable admin login.')
-  }
-}
-
-seed()
-  .catch((error) => {
-    console.error('Database seed failed:', error)
-    process.exitCode = 1
-  })
-  .finally(async () => prisma.$disconnect())
